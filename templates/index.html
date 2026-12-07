@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conversa · Pratica português</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <aside class="settings-panel">
+      <header class="brand">
+        <div class="brand-mark">C</div>
+        <div><strong>Conversa</strong><span>Português europeu</span></div>
+      </header>
+
+      <section class="settings-section">
+        <label class="section-label" for="model">Modelo</label>
+        <select id="model" aria-label="Modelo de IA">
+          <option value="gpt-4.1">OpenAI GPT-4.1</option>
+        </select>
+      </section>
+
+      <section class="settings-section">
+        <span class="section-label">Correção gramatical</span>
+        <div class="segmented" id="grammar">
+          <button data-value="relaxed">Leve</button>
+          <button class="active" data-value="balanced">Equilibrada</button>
+          <button data-value="strict">Rigorosa</button>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <span class="section-label">Correção da pronúncia</span>
+        <div class="segmented" id="pronunciation">
+          <button data-value="relaxed">Leve</button>
+          <button class="active" data-value="balanced">Equilibrada</button>
+          <button data-value="strict">Rigorosa</button>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <span class="section-label">Tema da conversa</span>
+        <div class="topic-options">
+          <button class="topic-choice active" data-topic="Let me choose"><span>✦</span> A escolha é tua</button>
+          <button class="topic-choice" data-topic="Viagens em Portugal"><span>⌖</span> Viagens</button>
+          <button class="topic-choice" data-topic="Comida e restaurantes"><span>♨</span> Comida</button>
+          <button class="topic-choice" data-topic="Trabalho e carreira"><span>▣</span> Trabalho</button>
+        </div>
+        <button class="custom-topic" id="customTopic">＋ Outro tema</button>
+      </section>
+
+      <button class="new-chat" id="newChat">↻ Nova conversa</button>
+    </aside>
+
+    <section class="chat-panel">
+      <header class="chat-header">
+        <div class="partner">
+          <div class="avatar">CP</div>
+          <div><strong>Parceiro de conversa</strong><span><i></i> Disponível</span></div>
+        </div>
+        <label class="tts-control">
+          <span>Voz</span>
+          <input type="checkbox" id="soundToggle" checked aria-label="Ativar ou desativar voz automática">
+          <span class="tts-switch" aria-hidden="true"></span>
+        </label>
+      </header>
+
+      <div class="chat-scroll" id="chatScroll">
+        <div class="topic-pill" id="topicPill">Tema: à escolha do parceiro</div>
+        <div class="message-row partner-message">
+          <div class="avatar small">CP</div>
+          <div class="message-content">
+            <div class="bubble">Olá! Como estás? Vamos conversar um pouco em português de Portugal. Sobre o que gostarias de falar?</div>
+            <button class="listen-button" aria-label="Ouvir mensagem" data-text="Olá! Como estás? Vamos conversar um pouco em português de Portugal. Sobre o que gostarias de falar?">◖ Ouvir</button>
+            <button class="listen-button prompt-translation-button" type="button" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden; this.textContent=this.nextElementSibling.hidden?'EN Translate prompt':'EN Hide translation';">EN Translate prompt</button>
+            <div class="translation partner-prompt-translation" hidden><strong>English translation</strong><span>Hello! How are you? Let's chat a little in European Portuguese. What would you like to talk about?</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <div id="speechStatus" class="speech-status"></div>
+        <div class="accent-keyboard" id="accentKeyboard" role="group" aria-label="Letras portuguesas" hidden>
+          <div class="accent-keys" id="accentKeys"></div>
+          <div class="accent-actions">
+            <button type="button" class="accent-shift" id="accentShift" aria-pressed="false">⇧ Maiúsculas</button>
+            <button type="button" class="accent-close" id="accentClose" aria-label="Fechar teclado">✕</button>
+          </div>
+        </div>
+        <form class="composer" id="chatForm">
+          <button type="button" class="mic-button" id="micButton" aria-label="Usar microfone">●</button>
+          <textarea id="messageInput" rows="1" placeholder="Escreve em português ou inglês..." aria-label="Mensagem"></textarea>
+          <button type="button" class="accent-toggle" id="accentToggle" aria-label="Teclado de letras portuguesas" aria-expanded="false" aria-controls="accentKeyboard" title="Letras portuguesas (Alt + K)">áç</button>
+          <button type="submit" class="send-button" aria-label="Enviar">➤</button>
+        </form>
+        <span class="composer-hint">Enter para enviar · Podes pedir traduções, regras ou conjugações · Shift + Enter para nova linha</span>
+      </div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

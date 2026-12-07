@@ -1,0 +1,427 @@
+const chatScroll = document.getElementById('chatScroll');
+const form = document.getElementById('chatForm');
+const input = document.getElementById('messageInput');
+const modelSelect = document.getElementById('model');
+const micButton = document.getElementById('micButton');
+const speechStatus = document.getElementById('speechStatus');
+const topicPill = document.getElementById('topicPill');
+
+let grammar = 'balanced';
+let pronunciation = 'balanced';
+let topic = 'Let me choose';
+let soundEnabled = true;
+let messages = [];
+
+async function loadModels() {
+  try {
+    const response = await fetch('/api/models');
+    const data = await response.json();
+    modelSelect.innerHTML = data.models.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+    const defaultOllama = data.models.find(m => m.id.startsWith('ollama:'));
+    if (defaultOllama) modelSelect.value = defaultOllama.id;
+  } catch (_) {}
+}
+
+function escapeHtml(value) {
+  const div = document.createElement('div');
+  div.textContent = value;
+  return div.innerHTML;
+}
+
+function addMessage(role, text, correction, translation, partnerTranslation) {
+  const row = document.createElement('div');
+  row.className = `message-row ${role === 'user' ? 'user-message' : 'partner-message'}`;
+  if (role === 'assistant') row.innerHTML = '<div class="avatar small">CP</div>';
+  const content = document.createElement('div');
+  content.className = 'message-content';
+  content.innerHTML = `<div class="bubble">${escapeHtml(text)}</div>`;
+  if (role === 'assistant') {
+    const listen = document.createElement('button');
+    listen.className = 'listen-button';
+    listen.textContent = '◖ Ouvir';
+    listen.dataset.text = text;
+    content.appendChild(listen);
+  }
+  if (correction) {
+    const note = document.createElement('div');
+    note.className = 'correction';
+    note.textContent = correction;
+    content.appendChild(note);
+  }
+  if (translation) {
+    const translationDiv = document.createElement('div');
+    translationDiv.className = 'translation';
+    translationDiv.innerHTML = `<strong>Tradução</strong><span>${escapeHtml(translation)}</span>`;
+    content.appendChild(translationDiv);
+  }
+  if (partnerTranslation) {
+    const translatePrompt = document.createElement('button');
+    translatePrompt.className = 'listen-button prompt-translation-button';
+    translatePrompt.textContent = 'EN Translate prompt';
+    const translationCard = document.createElement('div');
+    translationCard.className = 'translation partner-prompt-translation';
+    translationCard.hidden = true;
+    translationCard.innerHTML = `<strong>English translation</strong><span>${escapeHtml(partnerTranslation)}</span>`;
+    translatePrompt.addEventListener('click', () => {
+      translationCard.hidden = !translationCard.hidden;
+      translatePrompt.textContent = translationCard.hidden ? 'EN Translate prompt' : 'EN Hide translation';
+    });
+    content.appendChild(translatePrompt);
+    content.appendChild(translationCard);
+  }
+  row.appendChild(content);
+  chatScroll.appendChild(row);
+  chatScroll.scrollTop = chatScroll.scrollHeight;
+}
+
+function addTyping() {
+  const row = document.createElement('div');
+  row.className = 'message-row partner-message';
+  row.id = 'typing';
+  row.innerHTML = '<div class="avatar small">CP</div><div class="bubble typing"><i></i><i></i><i></i></div>';
+  chatScroll.appendChild(row);
+  chatScroll.scrollTop = chatScroll.scrollHeight;
+}
+
+async function sendMessage(text) {
+  const clean = text.trim();
+  if (!clean) return;
+  addMessage('user', clean);
+  messages.push({role: 'user', content: clean});
+  input.value = '';
+  input.style.height = '42px';
+  addTyping();
+
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({messages, model: modelSelect.value, grammar, pronunciation, topic})
+    });
+    const data = await response.json();
+    document.getElementById('typing')?.remove();
+    if (data.error) throw new Error(data.error);
+    const reply = data.reply || 'Não percebi bem. Podes repetir?';
+    addMessage('assistant', reply, data.correction, data.translation, data.partner_translation);
+    messages.push({role: 'assistant', content: reply});
+    if (data.topic) topicPill.textContent = `Tema: ${data.topic}`;
+    if (soundEnabled) speak(reply);
+  } catch (error) {
+    document.getElementById('typing')?.remove();
+    addMessage('assistant', 'Não consegui ligar ao parceiro de conversa. Verifica a configuração da API.', null);
+  }
+}
+
+form.addEventListener('submit', event => {
+  event.preventEvent?.();
+  event.preventDefault();
+  sendMessage(input.value);
+});
+
+input.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    form.requestSubmit();
+  }
+});
+input.addEventListener('input', () => {
+  input.style.height = '42px';
+  input.style.height = `${Math.min(input.scrollHeight, 90)}px`;
+});
+
+document.querySelectorAll('.segmented').forEach(group => {
+  group.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    group.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    button.classList.add('active');
+    if (group.id === 'grammar') grammar = button.dataset.value;
+    else pronunciation = button.dataset.value;
+  });
+});
+
+document.querySelectorAll('.topic-choice').forEach(button => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('.topic-choice').forEach(b => b.classList.remove('active'));
+    button.classList.add('active');
+    topic = button.dataset.topic;
+    topicPill.textContent = topic === 'Let me choose' ? 'Tema: à escolha do parceiro' : `Tema: ${topic}`;
+  });
+});
+
+document.getElementById('customTopic').addEventListener('click', () => {
+  const value = prompt('Qual tema gostarias de conversar?');
+  if (!value?.trim()) return;
+  topic = value.trim();
+  document.querySelectorAll('.topic-choice').forEach(b => b.classList.remove('active'));
+  topicPill.textContent = `Tema: ${topic}`;
+});
+
+document.getElementById('newChat').addEventListener('click', () => {
+  messages = [];
+  chatScroll.innerHTML = '<div class="topic-pill" id="topicPill">Tema: à escolha do parceiro</div>';
+  addMessage('assistant', 'Olá! Vamos começar uma nova conversa em português europeu. Como estás hoje?');
+});
+
+document.getElementById('soundToggle').addEventListener('change', event => {
+  soundEnabled = event.currentTarget.checked;
+  if (!soundEnabled) stopSpeaking();
+});
+
+// ---- Text-to-speech -------------------------------------------------------
+let ttsVoice = null;
+let ttsQueue = [];
+let ttsKeepAlive = null;
+let ttsUnlocked = false;
+
+function pickVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = speechSynthesis.getVoices();
+  const norm = v => (v.lang || '').toLowerCase().replace('_', '-');
+  ttsVoice = voices.find(v => norm(v) === 'pt-pt' && /joana|catarina|helena|duarte|natural|premium|enhanced/i.test(v.name))
+    || voices.find(v => norm(v) === 'pt-pt')
+    || voices.find(v => norm(v).startsWith('pt'))
+    || null;
+  return ttsVoice;
+}
+
+function ttsStatus(message) {
+  speechStatus.textContent = message;
+  if (message) setTimeout(() => { if (speechStatus.textContent === message) speechStatus.textContent = ''; }, 6000);
+}
+
+// Split long text into sentence-sized chunks: Chrome silently stops long utterances.
+function chunkText(text) {
+  const clean = text.replace(/[*_#`>|→•]/g, ' ').replace(/[ \t]+/g, ' ').trim();
+  const parts = clean.split(/(?<=[.!?;:…])\s+|\n+/).map(p => p.trim()).filter(Boolean);
+  const chunks = [];
+  parts.forEach(part => {
+    while (part.length > 180) {
+      let cut = part.lastIndexOf(',', 180);
+      if (cut < 60) cut = part.lastIndexOf(' ', 180);
+      if (cut < 1) cut = 180;
+      chunks.push(part.slice(0, cut + 1).trim());
+      part = part.slice(cut + 1).trim();
+    }
+    if (part) chunks.push(part);
+  });
+  return chunks;
+}
+
+// Server-side voice (macOS "say" with a European Portuguese voice such as Joana).
+// Used first because browsers often expose no pt-PT voice and fall back to English.
+let serverTts = null;          // null = unknown, false = unavailable, string = voice name
+let ttsAudio = null;
+let ttsRequest = 0;
+
+async function checkServerTts() {
+  try {
+    const res = await fetch('/api/tts/status');
+    const data = await res.json();
+    serverTts = data.available ? data.voice : false;
+  } catch {
+    serverTts = false;
+  }
+}
+
+async function speakWithServer(text) {
+  const requestId = ++ttsRequest;
+  const clean = text.replace(/[*_#`>|→•]/g, ' ').replace(/\s*\n+\s*/g, '. ').trim();
+  const res = await fetch('/api/tts', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({text: clean})
+  });
+  if (!res.ok) throw new Error(`TTS ${res.status}`);
+  const blob = await res.blob();
+  if (requestId !== ttsRequest) return;          // a newer request superseded this one
+  const url = URL.createObjectURL(blob);
+  ttsAudio = new Audio(url);
+  ttsAudio.addEventListener('ended', () => URL.revokeObjectURL(url));
+  try {
+    await ttsAudio.play();
+  } catch (error) {
+    if (error.name === 'NotAllowedError') ttsStatus('O navegador bloqueou o áudio — clica em “Ouvir” para ouvir.');
+    else throw error;
+  }
+}
+
+function stopSpeaking() {
+  ttsRequest++;
+  if (ttsAudio) { ttsAudio.pause(); ttsAudio = null; }
+  ttsQueue = [];
+  clearInterval(ttsKeepAlive);
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+
+async function speak(text) {
+  if (!text) return;
+  if (serverTts === null) await checkServerTts();
+  if (serverTts) {
+    stopSpeaking();
+    try {
+      await speakWithServer(text);
+      return;
+    } catch (error) {
+      console.warn('Server TTS failed, falling back to browser voice', error);
+    }
+  }
+  speakWithBrowser(text);
+}
+
+function speakWithBrowser(text) {
+  if (!('speechSynthesis' in window)) {
+    ttsStatus('Este navegador não suporta voz (text-to-speech).');
+    return;
+  }
+  if (!text) return;
+  const wasBusy = speechSynthesis.speaking || speechSynthesis.pending;
+  stopSpeaking();
+  if (!ttsVoice) pickVoice();
+  if (!ttsVoice) {
+    ttsStatus('Nenhuma voz portuguesa disponível no navegador. Reinicia o servidor (python app.py) para usar a voz do macOS.');
+    return;
+  }
+  ttsQueue = chunkText(text);
+  // Chrome drops an utterance queued in the same tick as cancel(); wait briefly.
+  setTimeout(speakNext, wasBusy ? 150 : 0);
+}
+
+function speakNext() {
+  if (!ttsQueue.length) { clearInterval(ttsKeepAlive); return; }
+  const utterance = new SpeechSynthesisUtterance(ttsQueue.shift());
+  utterance.lang = ttsVoice?.lang || 'pt-PT';
+  if (ttsVoice) utterance.voice = ttsVoice;
+  utterance.rate = 0.95;
+  utterance.onend = speakNext;
+  utterance.onerror = event => {
+    if (event.error === 'interrupted' || event.error === 'canceled') return;
+    ttsQueue = [];
+    clearInterval(ttsKeepAlive);
+    ttsStatus(event.error === 'not-allowed'
+      ? 'O navegador bloqueou a voz — clica em “Ouvir” para ativar.'
+      : `Erro de voz: ${event.error}`);
+  };
+  window._ttsUtterance = utterance; // keep a reference so it isn't garbage-collected mid-speech
+  speechSynthesis.resume();          // Chrome sometimes starts in a paused state
+  speechSynthesis.speak(utterance);
+  clearInterval(ttsKeepAlive);
+  ttsKeepAlive = setInterval(() => {
+    if (!speechSynthesis.speaking) return clearInterval(ttsKeepAlive);
+    speechSynthesis.pause(); speechSynthesis.resume();
+  }, 10000);
+}
+
+// Safari/iOS only allow speech that was first started inside a user gesture.
+function unlockSpeech() {
+  if (ttsUnlocked || !('speechSynthesis' in window)) return;
+  ttsUnlocked = true;
+  const silent = new SpeechSynthesisUtterance(' ');
+  silent.volume = 0;
+  speechSynthesis.speak(silent);
+}
+['pointerdown', 'keydown'].forEach(type => document.addEventListener(type, unlockSpeech, { once: true }));
+
+chatScroll.addEventListener('click', event => {
+  const listenButton = event.target.closest('.listen-button');
+  if (listenButton?.dataset.text) speak(listenButton.dataset.text);
+});
+
+checkServerTts();
+if ('speechSynthesis' in window) {
+  pickVoice();
+  speechSynthesis.addEventListener?.('voiceschanged', pickVoice);
+}
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRecognition) {
+  const recognition = new SpeechRecognition();
+  recognition.lang = 'pt-PT';
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  micButton.addEventListener('click', () => {
+    stopSpeaking();
+    micButton.classList.add('recording');
+    speechStatus.textContent = 'A ouvir…';
+    recognition.start();
+  });
+  recognition.onresult = event => {
+    const transcript = Array.from(event.results).map(result => result[0].transcript).join('');
+    input.value = transcript;
+  };
+  recognition.onend = () => {
+    micButton.classList.remove('recording');
+    speechStatus.textContent = '';
+    if (input.value.trim()) form.requestSubmit();
+  };
+  recognition.onerror = () => {
+    micButton.classList.remove('recording');
+    speechStatus.textContent = 'Não foi possível aceder ao microfone.';
+  };
+} else {
+  micButton.addEventListener('click', () => speechStatus.textContent = 'Reconhecimento de voz não disponível neste navegador.');
+}
+
+loadModels();
+
+// Popup keyboard for Portuguese letters that are missing from English keyboards
+const accentToggle = document.getElementById('accentToggle');
+const accentKeyboard = document.getElementById('accentKeyboard');
+const accentKeys = document.getElementById('accentKeys');
+const accentShift = document.getElementById('accentShift');
+const ACCENT_LETTERS = ['á', 'à', 'â', 'ã', 'ç', 'é', 'ê', 'í', 'ó', 'ô', 'õ', 'ú', 'ü'];
+const ACCENT_SYMBOLS = ['«', '»', 'º', 'ª', '€'];
+let accentUpper = false;
+
+function renderAccentKeys() {
+  accentKeys.innerHTML = '';
+  [...ACCENT_LETTERS.map(l => accentUpper ? l.toUpperCase() : l), ...ACCENT_SYMBOLS].forEach(ch => {
+    const key = document.createElement('button');
+    key.type = 'button';
+    key.textContent = ch;
+    key.setAttribute('aria-label', `Inserir ${ch}`);
+    // Keep the cursor in the message box while clicking keys
+    key.addEventListener('mousedown', event => event.preventDefault());
+    key.addEventListener('click', () => insertAtCursor(ch));
+    accentKeys.appendChild(key);
+  });
+}
+
+function insertAtCursor(text) {
+  const start = input.selectionStart ?? input.value.length;
+  const end = input.selectionEnd ?? input.value.length;
+  input.setRangeText(text, start, end, 'end');
+  input.focus();
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  if (accentUpper) setAccentUpper(false); // one-shot shift, like a phone keyboard
+}
+
+function setAccentUpper(value) {
+  accentUpper = value;
+  accentShift.setAttribute('aria-pressed', String(value));
+  renderAccentKeys();
+}
+
+function setAccentKeyboard(open) {
+  accentKeyboard.hidden = !open;
+  accentToggle.setAttribute('aria-expanded', String(open));
+  if (open) input.focus();
+}
+
+accentToggle.addEventListener('mousedown', event => event.preventDefault());
+accentToggle.addEventListener('click', () => setAccentKeyboard(accentKeyboard.hidden));
+accentShift.addEventListener('mousedown', event => event.preventDefault());
+accentShift.addEventListener('click', () => setAccentUpper(!accentUpper));
+document.getElementById('accentClose').addEventListener('click', () => setAccentKeyboard(false));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !accentKeyboard.hidden) setAccentKeyboard(false);
+  if (event.altKey && event.code === 'KeyK') {
+    event.preventDefault();
+    setAccentKeyboard(accentKeyboard.hidden);
+  }
+});
+document.addEventListener('click', event => {
+  if (!accentKeyboard.hidden && !accentKeyboard.contains(event.target) &&
+      event.target !== accentToggle && event.target !== input) setAccentKeyboard(false);
+});
+renderAccentKeys();
