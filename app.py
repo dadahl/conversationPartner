@@ -310,7 +310,11 @@ def salvage_fields(text):
 def postprocess(result, last_user):
     """Enforce app rules that small models often ignore."""
     result["correction"] = format_mistakes(result.pop("mistakes", None), last_user)
-    if result.get("translation") and result["translation"].strip() == result["reply"].strip():
+    translation = (result.get("translation") or "").strip()
+    # `translation` is for the learner's English rendered in Portuguese; small models
+    # sometimes copy the reply or its English translation into it instead.
+    if translation and translation in (result["reply"].strip(),
+                                       (result.get("partner_translation") or "").strip()):
         result["translation"] = None
     return result
 
