@@ -185,9 +185,20 @@ function pickVoice() {
   return ttsVoice;
 }
 
-function ttsStatus(message) {
+function ttsStatus(message, duration = 6000) {
   speechStatus.textContent = message;
-  if (message) setTimeout(() => { if (speechStatus.textContent === message) speechStatus.textContent = ''; }, 6000);
+  if (message) setTimeout(() => { if (speechStatus.textContent === message) speechStatus.textContent = ''; }, duration);
+}
+
+// pickVoice() accepts any Portuguese voice when there is no pt-PT one. Tell the
+// learner, once per voice, that the accent they hear is not European.
+let ttsAccentNoticeFor = null;
+function noticeIfNotEuropean() {
+  const lang = (ttsVoice?.lang || '').toLowerCase().replace('_', '-');
+  if (!ttsVoice || lang === 'pt-pt' || ttsAccentNoticeFor === ttsVoice.name) return;
+  ttsAccentNoticeFor = ttsVoice.name;
+  const accent = lang === 'pt-br' ? 'é brasileira' : 'não é de Portugal';
+  ttsStatus(`Atenção: esta voz ${accent}. Para ouvires português europeu, experimenta o Microsoft Edge.`, 15000);
 }
 
 // Split long text into sentence-sized chunks: Chrome silently stops long utterances.
@@ -282,6 +293,7 @@ function speakWithBrowser(text) {
     ttsStatus('Nenhuma voz portuguesa disponível no navegador. Reinicia o servidor (python app.py) para usar a voz do macOS.');
     return;
   }
+  noticeIfNotEuropean();
   ttsQueue = chunkText(text);
   // Chrome drops an utterance queued in the same tick as cancel(); wait briefly.
   setTimeout(speakNext, wasBusy ? 150 : 0);
