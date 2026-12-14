@@ -74,6 +74,32 @@ function addMessage(role, text, correction, translation, partnerTranslation) {
   chatScroll.scrollTop = chatScroll.scrollHeight;
 }
 
+// Collapsible list of starter phrases (from phrases.js), under the opening message.
+function addStarterPhrases() {
+  const card = document.createElement('details');
+  card.className = 'starter-phrases';
+  card.innerHTML = '<summary>Frases para começar · Starter phrases</summary>';
+  STARTER_PHRASES.forEach(({title, phrases}) => {
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+    const list = document.createElement('div');
+    list.className = 'starter-list';
+    phrases.forEach(([portuguese, english]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.innerHTML = `<span lang="pt-PT">${escapeHtml(portuguese)}</span><small lang="en">${escapeHtml(english)}</small>`;
+      button.addEventListener('click', () => {
+        input.value = portuguese;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.focus();
+      });
+      list.appendChild(button);
+    });
+    card.append(heading, list);
+  });
+  chatScroll.appendChild(card);
+}
+
 function addTyping() {
   const row = document.createElement('div');
   row.className = 'message-row partner-message';
@@ -161,6 +187,7 @@ document.getElementById('newChat').addEventListener('click', () => {
   messages = [];
   chatScroll.innerHTML = '<div class="topic-pill" id="topicPill">Tema: à escolha do parceiro</div>';
   addMessage('assistant', 'Olá! Vamos começar uma nova conversa em português europeu. Como estás hoje?');
+  addStarterPhrases();
 });
 
 document.getElementById('soundToggle').addEventListener('change', event => {
@@ -375,6 +402,7 @@ if (SpeechRecognition) {
 }
 
 loadModels();
+addStarterPhrases();
 
 // Popup keyboard for Portuguese letters that are missing from English keyboards
 const accentToggle = document.getElementById('accentToggle');

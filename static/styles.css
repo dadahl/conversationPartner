@@ -12,3 +12,11 @@
 .accent-actions button{height:38px;padding:0 14px;border:1px solid #b9cbe0;border-radius:9px;background:white;color:#163f6b;font-size:16px;font-weight:700;cursor:pointer}
 .accent-shift[aria-pressed="true"]{background:#1f5f9e;border-color:#1f5f9e;color:white}
 @media(max-width:760px){.accent-keyboard{left:16px;right:16px}}
+/* Starter phrases */
+.starter-phrases{max-width:min(760px,100%);margin:0 0 18px 43px;padding:11px 16px;background:white;border:1px solid var(--blue-line);border-radius:12px}
+.starter-phrases summary{color:var(--green-dark);font-size:18px;font-weight:700;cursor:pointer}
+.starter-phrases strong{display:block;margin:16px 0 7px;color:#3d4946;font-size:17px}
+.starter-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:7px}
+.starter-list button{padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--mint);color:var(--ink);text-align:left;font-size:18px;line-height:1.35;cursor:pointer}
+.starter-list button:hover,.starter-list button:focus-visible{border-color:var(--green)}
+.starter-list small{display:block;margin-top:3px;color:var(--muted);font-size:15px}

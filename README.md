@@ -7,6 +7,7 @@ It runs on your own computer, with either a local model through [Ollama](https:/
 ## What it does
 
 - **Conversation:** choose a topic, suggest your own, or let the partner decide. It calls you "tu" unless you ask for formal address.
+- **Starter phrases:** open the list under the first message for 29 phrases with English translations. Click one to put it in the message box, then edit or send it.
 - **Corrections:** each one shows what you wrote, the corrected version and a short reason in English. You can make corrections light, balanced or strict.
 - **Help from English:** write in English and the partner shows how to say it in Portuguese, then replies. Replies also come with an English translation you can show or hide.
 - **Grammar questions:** ask about a rule or a verb, for example "How do I conjugate fazer?"
