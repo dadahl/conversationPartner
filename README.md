@@ -1,6 +1,19 @@
 # Conversa — European Portuguese Partner
 
-A Python/Flask and vanilla JavaScript conversation practice application.
+Conversa is a web app for practising European Portuguese, the Portuguese spoken in Portugal, by chatting with an AI partner. You type in Portuguese or English, or speak in Portuguese. The partner answers in Portuguese, keeps the conversation going and corrects your mistakes.
+
+It runs on your own computer, with either a local model through [Ollama](https://ollama.com) or an OpenAI model.
+
+## What it does
+
+- **Conversation:** choose a topic, suggest your own, or let the partner decide. It calls you "tu" unless you ask for formal address.
+- **Corrections:** each one shows what you wrote, the corrected version and a short reason in English. You can make corrections light, balanced or strict.
+- **Help from English:** write in English and the partner shows how to say it in Portuguese, then replies. Replies also come with an English translation you can show or hide.
+- **Grammar questions:** ask about a rule or a verb, for example "How do I conjugate fazer?"
+- **Speech:** hear the replies aloud, and speak Portuguese instead of typing if your browser supports speech recognition.
+- **Accent keyboard:** the **áç** button (Alt + K) inserts letters such as ã, ç and é.
+
+The buttons and menus are in Portuguese.
 
 ## Run
 
@@ -36,17 +49,38 @@ ollama pull qwen3:4b
 
 The application discovers downloaded Ollama models at `/api/models` and adds them to the model selector. Ollama runs locally and does not require `OPENAI_API_KEY`.
 
-## Browser features
-
-- Typed chat
-- Speech recognition with `pt-PT` locale where supported
-- Portuguese text-to-speech (see below)
-- Configurable grammar and pronunciation strictness
-- Optional or partner-chosen conversation topic
-
 ## Portuguese voice
 
 - **macOS:** the server uses an installed European Portuguese system voice, such as Joana. Set `PT_VOICE` to choose another one.
 - **Windows, Linux, or a Mac without that voice:** the app uses a Portuguese voice from your browser. It prefers European Portuguese (`pt-PT`), but uses another Portuguese voice if that is all the browser has, and shows a notice when it does.
 
 On Windows, Microsoft Edge is recommended because it usually includes European Portuguese voices. Chrome usually has only a Brazilian one.
+
+## How it works
+
+1. The browser sends your message, the conversation so far and your settings to a small Flask server (`/api/chat`).
+2. The server adds instructions for the model: use European rather than Brazilian Portuguese, how to address you, and how strictly to correct you. It sends these to the model with the last 20 messages.
+3. If you ask about a verb, the server works out its forms with a rule-based conjugator and tells the model to copy them instead of guessing.
+4. The model returns its reply, translations and corrections as separate fields.
+5. The server drops any correction that doesn't quote something you wrote, or that doesn't change it. This removes many of the irrelevant tips that small models add.
+6. The browser shows the result and reads the reply aloud.
+
+| File | Purpose |
+|---|---|
+| `app.py` | Flask server, model instructions, calls to Ollama and OpenAI, Mac voice |
+| `grammar.py` | Verb conjugator and grammar-question detection |
+| `templates/index.html`, `static/` | The page, its styling and the browser code |
+
+## Limitations
+
+- The partner can make mistakes or miss yours, especially with smaller models. Don't treat it as a replacement for a teacher or a grammar book.
+- It does not assess your pronunciation. Speech is turned into text before the model sees it, so the pronunciation setting has little effect.
+- It is meant for use on your own computer. It runs Flask's development server in debug mode and has no login or usage limits, so don't put it on the internet as it is.
+
+## Privacy
+
+The app doesn't save your conversations, and reloading the page clears them. With an Ollama model running on your computer, your messages stay there; with an OpenAI model, they are sent to OpenAI. Some browsers also send audio or text to an online service for speech recognition and voices.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
