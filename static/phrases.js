@@ -40,6 +40,13 @@ const STARTER_PHRASES = [
     ['Qual é a diferença entre «ser» e «estar»?', 'What is the difference between “ser” and “estar”?'],
     ['Quando se usa «por» e quando se usa «para»?', 'When do you use “por” and when do you use “para”?'],
     ['Como se diz «I missed the bus» em português?', 'How do you say “I missed the bus” in Portuguese?'],
+  ]},
+  {title: 'Erros comuns', phrases: [
+    ['Diz-me um erro comum de quem fala inglês.', 'Tell me one common mistake English speakers make.'],
+    ['Vou escrever três frases. Corrige os meus erros, por favor.', "I'm going to write three sentences. Correct my mistakes, please."],
     ['Está certo dizer «eu gosto café»?', 'Is it correct to say “eu gosto café”?'],
+    ['Diz-se «sou cansado» ou «estou cansado»?', 'Do you say “sou cansado” or “estou cansado”?'],
+    ['Porque se diz «o problema» e não «a problema»?', 'Why do you say “o problema” and not “a problema”?'],
+    ['«Pretender» quer dizer «to pretend»?', 'Does “pretender” mean “to pretend”?'],
   ]},
 ];

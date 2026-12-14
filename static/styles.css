@@ -20,3 +20,5 @@
 .starter-list button{padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--mint);color:var(--ink);text-align:left;font-size:18px;line-height:1.35;cursor:pointer}
 .starter-list button:hover,.starter-list button:focus-visible{border-color:var(--green)}
 .starter-list small{display:block;margin-top:3px;color:var(--muted);font-size:15px}
+/* Short windows: scroll the settings instead of cutting off the last button */
+.settings-panel{min-height:0;overflow-y:auto}.settings-panel>*{flex-shrink:0}
