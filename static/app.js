@@ -378,29 +378,78 @@ if ('speechSynthesis' in window) {
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (SpeechRecognition) {
-  const recognition = new SpeechRecognition();
-  recognition.lang = 'pt-PT';
-  recognition.continuous = false;
-  recognition.interimResults = true;
-  micButton.addEventListener('click', () => {
-    stopSpeaking();
+  // Safari (especially on iPad) sometimes never sends "end", so every listening
+  // session has timers that stop it, and tapping the button again stops it too.
+  const SILENCE_MS = 2000;     // stop this long after the last words were heard
+  const MAX_MS = 20000;        // never listen longer than this
+  const END_GRACE_MS = 1500;   // after stop(), give up waiting for "end"
+  let recognition = null;
+  let starting = false;
+  let timers = [];
+
+  const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+  function finish(rec, submit, message = '') {
+    if (recognition !== rec) return;           // an old session; ignore it
+    recognition = null;
+    clearTimers();
+    micButton.classList.remove('recording');
+    speechStatus.textContent = message;
+    if (submit && rec.heard && input.value.trim()) form.requestSubmit();
+  }
+
+  function stopListening(rec) {
+    if (recognition !== rec) return;
+    clearTimers();
+    try { rec.stop(); } catch (_) {}
+    later(() => { try { rec.abort(); } catch (_) {} finish(rec, true); }, END_GRACE_MS);
+  }
+
+  function startListening() {
+    const rec = new SpeechRecognition();
+    rec.lang = 'pt-PT';
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.onresult = event => {
+      if (recognition !== rec) return;
+      rec.heard = true;
+      input.value = Array.from(event.results).map(result => result[0].transcript).join('');
+      clearTimers();
+      later(() => stopListening(rec), SILENCE_MS);
+      later(() => stopListening(rec), MAX_MS);
+    };
+    rec.onend = () => finish(rec, true);
+    rec.onerror = event => {
+      const messages = {
+        'no-speech': 'Não ouvi nada. Toca no microfone e tenta outra vez.',
+        'not-allowed': 'Não foi possível aceder ao microfone.',
+        'service-not-allowed': 'Não foi possível aceder ao microfone.',
+        'audio-capture': 'Não foi possível aceder ao microfone.',
+        'network': 'O reconhecimento de voz precisa de ligação à Internet.',
+      };
+      if (event.error === 'aborted') return finish(rec, true);
+      finish(rec, true, messages[event.error] || `Erro de reconhecimento de voz: ${event.error}`);
+    };
+    recognition = rec;
     micButton.classList.add('recording');
-    speechStatus.textContent = 'A ouvir…';
-    recognition.start();
+    speechStatus.textContent = 'A ouvir… (toca outra vez para parar)';
+    later(() => stopListening(rec), MAX_MS);
+    try {
+      rec.start();
+    } catch (error) {
+      finish(rec, false, 'Não foi possível começar a ouvir. Tenta outra vez.');
+    }
+  }
+
+  micButton.addEventListener('click', () => {
+    if (recognition) return stopListening(recognition);
+    if (starting) return;
+    starting = true;
+    stopSpeaking();
+    // Give Safari a moment to release the audio after the voice stops.
+    setTimeout(() => { starting = false; startListening(); }, 300);
   });
-  recognition.onresult = event => {
-    const transcript = Array.from(event.results).map(result => result[0].transcript).join('');
-    input.value = transcript;
-  };
-  recognition.onend = () => {
-    micButton.classList.remove('recording');
-    speechStatus.textContent = '';
-    if (input.value.trim()) form.requestSubmit();
-  };
-  recognition.onerror = () => {
-    micButton.classList.remove('recording');
-    speechStatus.textContent = 'Não foi possível aceder ao microfone.';
-  };
 } else {
   micButton.addEventListener('click', () => speechStatus.textContent = 'Reconhecimento de voz não disponível neste navegador.');
 }
