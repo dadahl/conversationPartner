@@ -17,10 +17,14 @@ async function loadModels() {
     const response = await fetch('/api/models');
     const data = await response.json();
     modelSelect.innerHTML = data.models.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
-    const defaultOllama = data.models.find(m => m.id.startsWith('ollama:'));
-    if (defaultOllama) modelSelect.value = defaultOllama.id;
+    const ids = data.models.map(m => m.id);
+    const saved = localStorage.getItem('model');
+    const defaultOllama = ids.find(id => id.startsWith('ollama:'));
+    modelSelect.value = ids.includes(saved) ? saved : (defaultOllama || 'gpt-4.1-mini');
   } catch (_) {}
 }
+
+modelSelect.addEventListener('change', () => localStorage.setItem('model', modelSelect.value));
 
 function escapeHtml(value) {
   const div = document.createElement('div');
@@ -126,7 +130,7 @@ async function sendMessage(text) {
     });
     const data = await response.json();
     document.getElementById('typing')?.remove();
-    if (data.error) throw new Error(data.error);
+    if (data.error) throw new Error(data.details ? `${data.error}: ${data.details}` : data.error);
     const reply = data.reply || 'Não percebi bem. Podes repetir?';
     addMessage('assistant', reply, data.correction, data.translation, data.partner_translation);
     messages.push({role: 'assistant', content: reply});
@@ -134,7 +138,7 @@ async function sendMessage(text) {
     if (soundEnabled) speak(reply);
   } catch (error) {
     document.getElementById('typing')?.remove();
-    addMessage('assistant', 'Não consegui ligar ao parceiro de conversa. Verifica a configuração da API.', null);
+    addMessage('assistant', `Não consegui ligar ao parceiro de conversa. Verifica a configuração da API. (${error.message})`, null);
   }
 }
 

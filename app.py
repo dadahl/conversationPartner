@@ -256,7 +256,11 @@ def chat():
         return jsonify(postprocess(normalize_response(text, topic), last_user))
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")
-        return jsonify({"error": f"OpenAI API error ({exc.code})", "details": body}), 502
+        try:
+            details = json.loads(body)["error"]["message"]
+        except Exception:
+            details = body[:300]
+        return jsonify({"error": f"OpenAI API error ({exc.code})", "details": details}), 502
     except Exception as exc:
         return jsonify({"error": "Could not reach OpenAI", "details": str(exc)}), 502
 
