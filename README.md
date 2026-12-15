@@ -7,14 +7,31 @@ It runs on your own computer, with either a local model through [Ollama](https:/
 ## What it does
 
 - **Conversation:** choose a topic, suggest your own, or let the partner decide. It calls you "tu" unless you ask for formal address.
+- **Difficulty levels:** five levels, from A1 (beginner) to C1 (advanced), set how simply or richly the partner speaks. See [Difficulty levels](#difficulty-levels).
 - **Starter phrases:** open the list under the first message for 34 phrases with English translations. Click one to put it in the message box, then edit or send it.
 - **Corrections:** each one shows what you wrote, the corrected version and a short reason in English. You can make corrections light, balanced or strict.
 - **Help from English:** write in English and the partner shows how to say it in Portuguese, then replies. Replies also come with an English translation you can show or hide.
 - **Grammar questions:** ask about a rule or a verb, for example "How do I conjugate fazer?"
-- **Speech:** hear the replies aloud, and speak Portuguese instead of typing if your browser supports speech recognition.
+- **Speech:** hear the replies aloud, and speak Portuguese instead of typing if your browser supports speech recognition. Listening stops after a short pause; tap the microphone again to stop it sooner.
 - **Accent keyboard:** the **áç** button (Alt + K) inserts letters such as ã, ç and é.
 
 The buttons and menus are in Portuguese.
+
+## Difficulty levels
+
+The **Nível** setting has five levels, named after the Common European Framework of Reference (CEFR) levels that language courses use. The level sets how the partner speaks: sentence length, tenses, vocabulary and how long its replies are. Grammar explanations also match the level.
+
+| Button | Level | How the partner speaks | Reply length |
+|---|---|---|---|
+| A1 | Iniciante (beginner) | Very short, simple sentences in the present tense, with the most common words. Asks one simple question at a time, sometimes offering choices ("Preferes café ou chá?"). | 1–2 sentences |
+| A2 | Elementar (elementary) | Short sentences about everyday life. Adds the pretérito perfeito and the near future (ir + infinitive). No subjunctive, and few idioms. | 2–3 sentences |
+| B1 | Intermédio (intermediate) | Natural everyday Portuguese in connected sentences, with the imperfeito, the future, the conditional and the occasional common subjunctive. Explains less common words. | 2–4 sentences |
+| B2 | Intermédio alto (upper intermediate) | Speaks as with a fluent adult: all tenses, some idioms, opinions and more abstract topics. | 3–5 sentences |
+| C1 | Avançado (advanced) | Speaks as an educated native speaker would: rich vocabulary, idioms, colloquial expressions and complex structures, with follow-up questions that invite longer answers. | 3–6 sentences |
+
+- **Default:** B1. The app remembers the level you chose, and you can change it during a conversation; the next reply uses the new level.
+- **Corrections are separate:** the level doesn't change how strictly your mistakes are corrected. That's the **Correção gramatical** setting.
+- **Smaller models** follow the levels less closely, so the difference between neighbouring levels may be small.
 
 ## Run
 
@@ -79,7 +96,7 @@ On Windows, Microsoft Edge is recommended because it usually includes European P
 ## How it works
 
 1. The browser sends your message, the conversation so far and your settings to a small Flask server (`/api/chat`).
-2. The server adds instructions for the model: use European rather than Brazilian Portuguese, how to address you, and how strictly to correct you. It sends these to the model with the last 20 messages.
+2. The server adds instructions for the model: use European rather than Brazilian Portuguese, how to address you, how difficult to make its language, and how strictly to correct you. It sends these to the model with the last 20 messages.
 3. If you ask about a verb, the server works out its forms with a rule-based conjugator and tells the model to copy them instead of guessing.
 4. The model returns its reply, translations and corrections as separate fields.
 5. The server drops any correction that doesn't quote something you wrote, or that doesn't change it. This removes many of the irrelevant tips that small models add.

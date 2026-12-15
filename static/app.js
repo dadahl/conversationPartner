@@ -8,6 +8,7 @@ const topicPill = document.getElementById('topicPill');
 
 let grammar = 'balanced';
 let pronunciation = 'balanced';
+let level = localStorage.getItem('level') || '3';
 let topic = 'Let me choose';
 let soundEnabled = true;
 let messages = [];
@@ -126,7 +127,7 @@ async function sendMessage(text) {
     const response = await fetch('/api/chat', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({messages, model: modelSelect.value, grammar, pronunciation, topic})
+      body: JSON.stringify({messages, model: modelSelect.value, grammar, pronunciation, level, topic})
     });
     const data = await response.json();
     document.getElementById('typing')?.remove();
@@ -166,9 +167,20 @@ document.querySelectorAll('.segmented').forEach(group => {
     group.querySelectorAll('button').forEach(b => b.classList.remove('active'));
     button.classList.add('active');
     if (group.id === 'grammar') grammar = button.dataset.value;
+    else if (group.id === 'level') setLevel(button.dataset.value);
     else pronunciation = button.dataset.value;
   });
 });
+
+function setLevel(value) {
+  const button = document.querySelector(`#level button[data-value="${value}"]`);
+  if (!button) return;
+  level = value;
+  localStorage.setItem('level', value);
+  document.querySelectorAll('#level button').forEach(b => b.classList.toggle('active', b === button));
+  document.getElementById('levelName').textContent = button.title;
+}
+setLevel(level);
 
 document.querySelectorAll('.topic-choice').forEach(button => {
   button.addEventListener('click', () => {

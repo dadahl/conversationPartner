@@ -25,6 +25,50 @@ MODELS = {
     "gpt-4o": "OpenAI GPT-4o",
 }
 
+# Difficulty levels, roughly the CEFR levels A1-C1. They set how the partner
+# speaks; how strictly mistakes are corrected is a separate setting.
+LEVELS = {
+    1: ("A1, beginner",
+        "Use very short, simple sentences (about 8 words or fewer) and only the most common everyday words. "
+        "Use the present tense (presente do indicativo) almost exclusively. No idioms or slang. "
+        "Ask one simple question at a time, and when it helps, offer choices (e.g. \"Preferes café ou chá?\"). "
+        "Keep `reply` to one or two sentences."),
+    2: ("A2, elementary",
+        "Use short, simple sentences and common words about everyday life. "
+        "Use the present, the pretérito perfeito and the near future (ir + infinitive); avoid the subjunctive. "
+        "Avoid idioms, or explain one briefly if you use it. Ask one question at a time. "
+        "Keep `reply` to two or three sentences."),
+    3: ("B1, intermediate",
+        "Speak natural everyday European Portuguese in connected sentences. "
+        "Use the common tenses, including the pretérito imperfeito, the future and the conditional, "
+        "and occasionally a common subjunctive (e.g. \"espero que\", \"quando puderes\"). "
+        "Use common expressions; briefly explain any less common word. Keep `reply` to two to four sentences."),
+    4: ("B2, upper intermediate",
+        "Speak naturally, as with a fluent adult. Use the full range of tenses, including the subjunctive, "
+        "some idiomatic European Portuguese expressions, and opinions or more abstract topics. "
+        "Don't simplify your language for a learner. "
+        "Keep `reply` to three to five sentences."),
+    5: ("C1, advanced",
+        "Speak as an educated native speaker of European Portuguese would: rich and precise vocabulary, idioms, "
+        "colloquial expressions, complex structures (subjunctive, personal infinitive) and nuanced, abstract discussion. "
+        "Never simplify for a learner: in every reply use at least one idiomatic expression or less common word, "
+        "and ask a thoughtful follow-up question that invites a longer answer. Keep `reply` to three to six sentences."),
+}
+DEFAULT_LEVEL = 3
+
+
+def level_instructions(value):
+    """Turn the level the page sends (1-5) into instructions; anything else means the default."""
+    try:
+        level = int(value)
+    except (TypeError, ValueError):
+        level = DEFAULT_LEVEL
+    if level not in LEVELS:
+        level = DEFAULT_LEVEL
+    name, guide = LEVELS[level]
+    return (f"\nLEARNER LEVEL: {name}. {guide} "
+            "Apply this to `reply` and to grammar explanations; corrections in `mistakes` follow the grammar strictness setting.")
+
 SYSTEM_PROMPT = """You are a patient, natural European Portuguese conversation partner.
 Always speak primarily in European Portuguese. The user may also type or speak English.
 
@@ -39,7 +83,7 @@ When the user writes in English:
 - in `reply`, respond conversationally in European Portuguese and continue the topic
 For Portuguese input, set `translation` to null.
 Always put an accurate English translation of the complete `reply` in `partner_translation`, even for grammar explanations.
-Adapt to the learner's level and use the requested topic.
+Speak at the difficulty given under LEARNER LEVEL below, and use the requested topic.
 
 CORRECTING THE LEARNER'S MISTAKES (very important):
 - When the learner's latest message contains Portuguese with real mistakes (grammar, conjugation, agreement, spelling/accents, wrong word, unnatural wording for European Portuguese), list them in `mistakes`.
@@ -53,7 +97,7 @@ CORRECTING THE LEARNER'S MISTAKES (very important):
 - Keep corrections out of `reply`: reply naturally to what the learner meant.
 - If the learner explicitly asks you to check something ("está certo?", "is this right?"), check exactly that text the same way.
 Return valid JSON with exactly these fields:
-{\"reply\": \"your concise conversational response, or a clear grammar/conjugation explanation when requested\", \"translation\": \"natural European Portuguese translation of English input, or null\", \"partner_translation\": \"accurate English translation of reply\", \"mistakes\": [{\"original\": \"exact words the learner wrote\", \"corrected\": \"corrected version\", \"explanation\": \"short reason\"}], \"topic\": \"a short topic label\"}
+{\"reply\": \"your conversational response at the learner's level, or a clear grammar/conjugation explanation when requested\", \"translation\": \"natural European Portuguese translation of English input, or null\", \"partner_translation\": \"accurate English translation of reply\", \"mistakes\": [{\"original\": \"exact words the learner wrote\", \"corrected\": \"corrected version\", \"explanation\": \"short reason\"}], \"topic\": \"a short topic label\"}
 Never include markdown or JSON outside the object. Keep the conversation moving with one question.
 
 When the user asks about a grammatical rule or verb conjugation:
@@ -85,7 +129,7 @@ EUROPEAN PORTUGUESE GRAMMAR YOU MUST APPLY (in your own Portuguese and when expl
 - Por vs para; contractions do, na, pelo, àquele, etc.; gender/number agreement of adjectives and participles.
 - Spelling follows the 1990 Orthographic Agreement as used in Portugal (facto, receção, ação, ótimo, contacto).
 
-Always respond concisely and avoid visible internal reasoning or extended analysis."""
+Keep replies to the length given under LEARNER LEVEL, and avoid visible internal reasoning or extended analysis."""
 
 RESPONSE_SCHEMA = {
     "type": "object",
@@ -196,6 +240,7 @@ def chat():
     grammar_question = grammar_module.is_grammar_question(last_user)
     prompt = (f"{SYSTEM_PROMPT}\nLearner settings: grammar strictness={grammar}; "
               f"pronunciation strictness={pronunciation}; topic={topic}."
+              f"{level_instructions(data.get('level'))}"
               f"{grammar_module.reference_for(last_user)}")
 
     if model.startswith("ollama:"):
