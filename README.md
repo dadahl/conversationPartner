@@ -39,6 +39,25 @@ Open http://127.0.0.1:5001
 
 Without an API key, the OpenAI models return only a demo message. Model selection is available in the interface and sent to the Flask `/api/chat` endpoint.
 
+### iPad (a-Shell)
+
+Install [a-Shell](https://apps.apple.com/app/a-shell/id1473805438) from the App Store, then run these once:
+
+```
+cd ~/Documents
+lg2 clone https://github.com/dadahl/conversationPartner
+cd conversationPartner
+pip install flask certifi
+python ipad.py key
+python ipad.py check
+```
+
+`python ipad.py key` asks you to paste your OpenAI key and saves it in `~/Documents/openai_key.txt`, outside the repository. `python ipad.py check` sends one tiny request to test it.
+
+To start the app, run `python ipad.py` in the `conversationPartner` folder and open http://127.0.0.1:5001 in Safari. Keep a-Shell on screen next to Safari: iPadOS pauses apps in the background, and the app stops answering. To get updates, run `lg2 pull`.
+
+Only the OpenAI models work on the iPad, since Ollama doesn't run there. Replies are spoken with Safari's own Portuguese voice.
+
 ## Local Ollama models
 
 Start Ollama and install a model:
