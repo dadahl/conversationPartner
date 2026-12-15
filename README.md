@@ -11,6 +11,7 @@ It runs on your own computer, with either a local model through [Ollama](https:/
 - **Starter phrases:** open the list under the first message for 34 phrases with English translations. Click one to put it in the message box, then edit or send it.
 - **Corrections:** each one shows what you wrote, the corrected version and a short reason in English. You can make corrections light, balanced or strict.
 - **Help from English:** write in English and the partner shows how to say it in Portuguese, then replies. Replies also come with an English translation you can show or hide.
+- **Word translation:** long-press a word in one of the partner's messages (double-click it on a computer) to see what it means in that sentence, with its base form and a short grammar note, for example *viram → saw · ver · pretérito perfeito, eles/elas*.
 - **Grammar questions:** ask about a rule or a verb, for example "How do I conjugate fazer?"
 - **Speech:** hear the replies aloud, and speak Portuguese instead of typing if your browser supports speech recognition. Listening stops after a short pause; tap the microphone again to stop it sooner.
 - **Accent keyboard:** the **áç** button (Alt + K) inserts letters such as ã, ç and é.

@@ -466,6 +466,89 @@ if (SpeechRecognition) {
   micButton.addEventListener('click', () => speechStatus.textContent = 'Reconhecimento de voz não disponível neste navegador.');
 }
 
+// Long-press a word in a partner message (or double-click it on a computer):
+// the browser selects it, and a card below it shows what it means in that sentence.
+const wordCard = document.createElement('div');
+wordCard.className = 'word-card';
+wordCard.hidden = true;
+document.body.appendChild(wordCard);
+const wordCache = new Map();
+let wordTimer = null;
+let wordRequest = 0;
+
+function selectedPartnerWord() {
+  const selection = window.getSelection();
+  if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return null;
+  const word = selection.toString().trim();
+  if (word.length > 40 || !/^[\p{L}\p{M}]+(?:[-'’][\p{L}\p{M}]+)*$/u.test(word)) return null;
+  const range = selection.getRangeAt(0);
+  const node = range.commonAncestorContainer;
+  const element = node.nodeType === 1 ? node : node.parentElement;
+  const bubble = element && element.closest('.partner-message .bubble');
+  if (!bubble) return null;
+  // The sentence the word is in, so the meaning fits the context.
+  const before = document.createRange();
+  before.selectNodeContents(bubble);
+  before.setEnd(range.startContainer, range.startOffset);
+  const text = bubble.textContent;
+  const start = before.toString().length;
+  const end = start + selection.toString().length;
+  const from = Math.max(...['.', '!', '?', '…', '\n'].map(c => text.lastIndexOf(c, start - 1))) + 1;
+  const stops = ['.', '!', '?', '…', '\n'].map(c => text.indexOf(c, end)).filter(i => i >= 0);
+  const to = stops.length ? Math.min(...stops) + 1 : text.length;
+  return {word, sentence: text.slice(from, to).trim(), rect: range.getBoundingClientRect()};
+}
+
+function placeWordCard(rect) {
+  wordCard.hidden = false;
+  const width = wordCard.offsetWidth;
+  const left = Math.min(Math.max(8, rect.left + rect.width / 2 - width / 2), window.innerWidth - width - 8);
+  let top = rect.bottom + 10;
+  if (top + wordCard.offsetHeight > window.innerHeight - 8) top = Math.max(8, rect.top - wordCard.offsetHeight - 10);
+  wordCard.style.left = `${left}px`;
+  wordCard.style.top = `${top}px`;
+}
+
+function showWordCard(found, html) {
+  wordCard.innerHTML = html;
+  placeWordCard(found.rect);
+}
+
+async function translateSelectedWord() {
+  const found = selectedPartnerWord();
+  if (!found) { wordCard.hidden = true; return; }
+  const key = `${modelSelect.value}|${found.word}|${found.sentence}`;
+  const title = `<strong>${escapeHtml(found.word)}</strong>`;
+  const request = ++wordRequest;
+  let result = wordCache.get(key);
+  if (!result) {
+    showWordCard(found, `${title} <span class="word-meta">A traduzir…</span>`);
+    try {
+      const response = await fetch('/api/word', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({word: found.word, sentence: found.sentence, model: modelSelect.value})
+      });
+      result = await response.json();
+      if (result.error) throw new Error(result.details ? `${result.error}: ${result.details}` : result.error);
+      wordCache.set(key, result);
+    } catch (error) {
+      if (request === wordRequest) showWordCard(found, `${title}<div class="word-meta">Não foi possível traduzir. (${escapeHtml(error.message)})</div>`);
+      return;
+    }
+  }
+  if (request !== wordRequest) return;   // another word was selected meanwhile
+  const meta = [result.base_form, result.note].filter(Boolean).map(escapeHtml).join(' · ');
+  showWordCard(found, `${title} → ${escapeHtml(result.translation)}${meta ? `<div class="word-meta">${meta}</div>` : ''}`);
+}
+
+document.addEventListener('selectionchange', () => {
+  clearTimeout(wordTimer);
+  wordTimer = setTimeout(translateSelectedWord, 400);
+});
+chatScroll.addEventListener('scroll', () => { wordCard.hidden = true; wordRequest++; });
+window.addEventListener('resize', () => { wordCard.hidden = true; wordRequest++; });
+
 loadModels();
 addStarterPhrases();
 

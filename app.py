@@ -310,6 +310,84 @@ def chat():
         return jsonify({"error": "Could not reach OpenAI", "details": str(exc)}), 502
 
 
+WORD_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "translation": {"type": "string"},
+        "base_form": {"type": ["string", "null"]},
+        "note": {"type": ["string", "null"]},
+    },
+    "required": ["translation", "base_form", "note"],
+    "additionalProperties": False,
+}
+
+WORD_PROMPT = """You help a learner of European Portuguese understand one word in a sentence.
+Give the English meaning of the word as it is used in this sentence, in a few words.
+In `base_form`, give the dictionary form if it differs (the infinitive for a verb, the masculine singular for an adjective or noun), otherwise null.
+In `note`, give a very short grammatical note when useful (e.g. "pretérito perfeito, eu" or "contraction of em + o"), otherwise null.
+Reply only with JSON: {"translation": "...", "base_form": "..." or null, "note": "..." or null}"""
+
+
+def _model_json(model, system, user, schema, max_tokens=150):
+    """Ask the chosen model for a small JSON answer. Returns (dict, None) or (None, (message, details))."""
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+    if model.startswith("ollama:"):
+        url, headers = "http://127.0.0.1:11434/api/chat", {"content-type": "application/json"}
+        payload = {"model": model.removeprefix("ollama:"), "messages": messages, "stream": False,
+                   "format": schema, "think": False, "options": {"num_predict": max_tokens, "temperature": 0}}
+        context = None
+    else:
+        api_key = os.getenv("OPENAI_API_KEY")
+        if not api_key:
+            return None, ("No OpenAI key", "Start the app with OPENAI_API_KEY set.")
+        url = "https://api.openai.com/v1/chat/completions"
+        headers = {"Authorization": f"Bearer {api_key}", "content-type": "application/json"}
+        payload = {"model": model, "messages": messages, "max_tokens": max_tokens, "temperature": 0,
+                   "response_format": {"type": "json_schema",
+                                       "json_schema": {"name": "answer", "strict": True, "schema": schema}}}
+        context = SSL_CONTEXT
+    req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=60, context=context) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        if model.startswith("ollama:"):
+            text = result.get("message", {}).get("content", "")
+        else:
+            text = (result.get("choices") or [{}])[0].get("message", {}).get("content") or ""
+        return json.loads(text), None
+    except urllib.error.HTTPError as exc:
+        body = exc.read().decode("utf-8", errors="replace")
+        try:
+            details = json.loads(body)["error"]["message"]
+        except Exception:
+            details = body[:300]
+        return None, (f"API error ({exc.code})", details)
+    except Exception as exc:
+        return None, ("Could not get a translation", str(exc))
+
+
+@app.post("/api/word")
+def word():
+    """Translate one word of a partner message, in the context of its sentence."""
+    data = request.get_json(silent=True) or {}
+    word_text = str(data.get("word", "")).strip()[:60]
+    sentence = str(data.get("sentence", "")).strip()[:600]
+    model = str(data.get("model", "gpt-4.1-mini"))
+    if not word_text:
+        return jsonify({"error": "No word given"}), 400
+    answer, error = _model_json(model, WORD_PROMPT, f"Sentence: {sentence}\nWord: {word_text}", WORD_SCHEMA)
+    if error:
+        return jsonify({"error": error[0], "details": error[1]}), 502
+    if not isinstance(answer, dict) or not str(answer.get("translation") or "").strip():
+        return jsonify({"error": "Could not get a translation", "details": "The model gave no translation."}), 502
+    clean = lambda v: (str(v).strip() or None) if v else None
+    base = clean(answer.get("base_form"))
+    if base and base.lower() == word_text.lower():
+        base = None
+    return jsonify({"word": word_text, "translation": str(answer["translation"]).strip(),
+                    "base_form": base, "note": clean(answer.get("note"))})
+
+
 def _norm(text, strip_accents=False):
     text = unicodedata.normalize("NFC", text or "").lower()
     if strip_accents:
