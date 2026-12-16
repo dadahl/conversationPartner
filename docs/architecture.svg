@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>How Conversa works: the browser page talks to a small Flask server, which asks OpenAI or a local Ollama model</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#44524f"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="500" fill="#ffffff"/>
+
+  <!-- The device: browser + server -->
+  <rect x="16" y="16" width="628" height="468" rx="14" fill="#f7f5ef" stroke="#a3b2aa" stroke-dasharray="6 5"/>
+  <text x="34" y="44" font-size="15" font-weight="700" fill="#44524f">YOUR COMPUTER OR IPAD</text>
+
+  <!-- Browser -->
+  <rect x="34" y="62" width="262" height="404" rx="12" fill="#d4e6fb" stroke="#a9c8ec"/>
+  <text x="52" y="92" font-size="19" font-weight="700" fill="#0d1f1c">Browser page</text>
+  <text x="52" y="113" font-size="13" fill="#44524f">templates/index.html · static/app.js</text>
+
+  <g font-size="15" fill="#0d1f1c">
+    <rect x="50" y="130" width="230" height="64" rx="9" fill="#fff" stroke="#a9c8ec"/>
+    <text x="64" y="156" font-weight="600">Chat and settings</text>
+    <text x="64" y="177" font-size="13" fill="#44524f">level, topic, corrections, model</text>
+
+    <rect x="50" y="206" width="230" height="64" rx="9" fill="#fff" stroke="#a9c8ec"/>
+    <text x="64" y="232" font-weight="600">Microphone → text</text>
+    <text x="64" y="253" font-size="13" fill="#44524f">browser speech recognition</text>
+
+    <rect x="50" y="282" width="230" height="64" rx="9" fill="#fff" stroke="#a9c8ec"/>
+    <text x="64" y="308" font-weight="600">Spoken replies</text>
+    <text x="64" y="329" font-size="13" fill="#44524f">browser voice, or the Mac voice</text>
+
+    <rect x="50" y="358" width="230" height="64" rx="9" fill="#fff" stroke="#a9c8ec"/>
+    <text x="64" y="384" font-weight="600">Word card</text>
+    <text x="64" y="405" font-size="13" fill="#44524f">long-press or double-click a word</text>
+  </g>
+
+  <!-- Arrow browser <-> server -->
+  <line x1="300" y1="250" x2="360" y2="250" stroke="#44524f" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="330" y="238" font-size="13" fill="#44524f" text-anchor="middle">JSON</text>
+
+  <!-- Server -->
+  <rect x="364" y="62" width="262" height="404" rx="12" fill="#eaf3ef" stroke="#8fb3a3"/>
+  <text x="382" y="92" font-size="19" font-weight="700" fill="#0d1f1c">Flask server</text>
+  <text x="382" y="113" font-size="13" fill="#44524f">app.py · port 5001</text>
+
+  <g font-size="15" fill="#0d1f1c">
+    <rect x="380" y="130" width="230" height="64" rx="9" fill="#fff" stroke="#8fb3a3"/>
+    <text x="394" y="156" font-weight="600">Instructions for the model</text>
+    <text x="394" y="177" font-size="13" fill="#44524f">European Portuguese, tu, level, topic</text>
+
+    <rect x="380" y="206" width="230" height="64" rx="9" fill="#fff" stroke="#8fb3a3"/>
+    <text x="394" y="232" font-weight="600">Verb conjugator</text>
+    <text x="394" y="253" font-size="13" fill="#44524f">grammar.py, for grammar questions</text>
+
+    <rect x="380" y="282" width="230" height="64" rx="9" fill="#fff" stroke="#8fb3a3"/>
+    <text x="394" y="308" font-weight="600">Correction filter</text>
+    <text x="394" y="329" font-size="13" fill="#44524f">drops tips that don't quote you</text>
+
+    <rect x="380" y="358" width="230" height="64" rx="9" fill="#fff" stroke="#8fb3a3"/>
+    <text x="394" y="384" font-weight="600">Endpoints</text>
+    <text x="394" y="405" font-size="13" fill="#44524f">/api/chat · /api/word · /api/tts</text>
+  </g>
+  <text x="382" y="448" font-size="13" fill="#44524f">On an iPad: run with a-Shell (ipad.py)</text>
+
+  <!-- Arrows server -> outside -->
+  <line x1="628" y1="132" x2="702" y2="132" stroke="#44524f" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="628" y1="260" x2="702" y2="260" stroke="#44524f" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="628" y1="388" x2="702" y2="388" stroke="#44524f" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- OpenAI -->
+  <rect x="706" y="76" width="238" height="112" rx="12" fill="#fff" stroke="#1f7063" stroke-width="1.5"/>
+  <text x="724" y="106" font-size="18" font-weight="700" fill="#0d1f1c">OpenAI</text>
+  <text x="724" y="130" font-size="13" fill="#44524f">GPT-4.1 mini and other models</text>
+  <text x="724" y="150" font-size="13" fill="#44524f">over the internet</text>
+  <text x="724" y="170" font-size="13" fill="#44524f">needs OPENAI_API_KEY</text>
+
+  <!-- Ollama -->
+  <rect x="706" y="204" width="238" height="112" rx="12" fill="#fff" stroke="#1f7063" stroke-width="1.5"/>
+  <text x="724" y="234" font-size="18" font-weight="700" fill="#0d1f1c">Ollama</text>
+  <text x="724" y="258" font-size="13" fill="#44524f">local models, e.g. gemma3:12b</text>
+  <text x="724" y="278" font-size="13" fill="#44524f">same computer, port 11434</text>
+  <text x="724" y="298" font-size="13" fill="#44524f">not available on an iPad</text>
+
+  <!-- Mac voice -->
+  <rect x="706" y="332" width="238" height="112" rx="12" fill="#fff" stroke="#a3b2aa" stroke-dasharray="5 4"/>
+  <text x="724" y="362" font-size="18" font-weight="700" fill="#0d1f1c">Mac voice (optional)</text>
+  <text x="724" y="386" font-size="13" fill="#44524f">macOS say, e.g. Joana</text>
+  <text x="724" y="406" font-size="13" fill="#44524f">elsewhere the browser's own</text>
+  <text x="724" y="426" font-size="13" fill="#44524f">Portuguese voice is used</text>
+</svg>

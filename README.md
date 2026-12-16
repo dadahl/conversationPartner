@@ -1,8 +1,16 @@
 # Conversa — European Portuguese Partner
 
+![A narrow street in Porto's Ribeira district, with tiled facades and iron balconies](docs/porto-rua-de-sao-francisco.jpg)
+
+<sub>Rua de São Francisco, Porto. Photo by Krzysztof Golik, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rua_de_Sao_Francisco_in_Porto_(1).jpg); resized.</sub>
+
 Conversa is a web app for practising European Portuguese, the Portuguese spoken in Portugal, by chatting with an AI partner. You type in Portuguese or English, or speak in Portuguese. The partner answers in Portuguese, keeps the conversation going and corrects your mistakes.
 
-It runs on your own computer, with either a local model through [Ollama](https://ollama.com) or an OpenAI model.
+It runs on your own computer, with either a local model through [Ollama](https://ollama.com) or an OpenAI model. It can also run on an iPad with an OpenAI model; see [iPad (a-Shell)](#ipad-a-shell).
+
+![The Conversa page: settings for model, level, corrections and topic on the left; a conversation about Porto on the right, with a card translating the word "cidade"](docs/screenshot.png)
+
+<sub>Practising at level B1 with a local model (gemma3:12b). Long-pressing "cidade" in the partner's reply shows its meaning.</sub>
 
 ## What it does
 
@@ -96,6 +104,8 @@ On Windows, Microsoft Edge is recommended because it usually includes European P
 
 ## How it works
 
+![Diagram: the browser page sends JSON to the Flask server, which builds the model's instructions and calls OpenAI over the internet or Ollama on the same computer; the Mac voice is optional](docs/architecture.svg)
+
 1. The browser sends your message, the conversation so far and your settings to a small Flask server (`/api/chat`).
 2. The server adds instructions for the model: use European rather than Brazilian Portuguese, how to address you, how difficult to make its language, and how strictly to correct you. It sends these to the model with the last 20 messages.
 3. If you ask about a verb, the server works out its forms with a rule-based conjugator and tells the model to copy them instead of guessing.
@@ -122,3 +132,5 @@ The app doesn't save your conversations, and reloading the page clears them. Wit
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+The photo of Porto at the top of this page is not covered by the MIT license: it is by Krzysztof Golik and licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
