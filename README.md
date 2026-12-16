@@ -1,8 +1,8 @@
 # Conversa — European Portuguese Partner
 
-![A narrow street in Porto's Ribeira district, with tiled facades and iron balconies](docs/porto-rua-de-sao-francisco.jpg)
+![Two traditional rabelo boats loaded with port barrels on the Douro, with the colourful houses of Porto's Ribeira behind them](docs/porto-ribeira-rabelo-boats.jpg)
 
-<sub>Rua de São Francisco, Porto. Photo by Krzysztof Golik, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rua_de_Sao_Francisco_in_Porto_(1).jpg); resized.</sub>
+<sub>Rabelo boats and the Ribeira, seen from Cais de Gaia, Porto. Photo by Jakub Hałun, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rabelo_boats_and_Ribeira_seen_from_Cais_de_Gaia,_20250605_1623_9879.jpg); resized.</sub>
 
 Conversa is a web app for practising European Portuguese, the Portuguese spoken in Portugal, by chatting with an AI partner. You type in Portuguese or English, or speak in Portuguese. The partner answers in Portuguese, keeps the conversation going and corrects your mistakes.
 
@@ -133,4 +133,4 @@ The app doesn't save your conversations, and reloading the page clears them. Wit
 
 MIT. See [LICENSE](LICENSE).
 
-The photo of Porto at the top of this page is not covered by the MIT license: it is by Krzysztof Golik and licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The photo of Porto at the top of this page is not covered by the MIT license: it is by Jakub Hałun and licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
