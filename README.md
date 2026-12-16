@@ -6,7 +6,7 @@
 
 Conversa is a web app for practising European Portuguese, the Portuguese spoken in Portugal, by chatting with an AI partner. You type in Portuguese or English, or speak in Portuguese. The partner answers in Portuguese, keeps the conversation going and corrects your mistakes.
 
-It runs on your own computer, with either a local model through [Ollama](https://ollama.com) or an OpenAI model. It can also run on an iPad with an OpenAI model; see [iPad (a-Shell)](#ipad-a-shell).
+It runs on your own computer, with either a local model through [Ollama](https://ollama.com) or an OpenAI model. It can also run on an iPad or an Android phone or tablet with an OpenAI model; see [iPad (a-Shell)](#ipad-a-shell) and [Android (Termux)](#android-termux).
 
 ![The Conversa page: settings for model, level, corrections and topic on the left; a conversation about Porto on the right, with a card translating the word "cidade"](docs/screenshot.png)
 
@@ -74,15 +74,50 @@ cd ~/Documents
 lg2 clone https://github.com/dadahl/conversationPartner
 cd conversationPartner
 pip install flask certifi
-python ipad.py key
-python ipad.py check
+python start.py key
+python start.py check
 ```
 
-`python ipad.py key` asks you to paste your OpenAI key and saves it in `~/Documents/openai_key.txt`, outside the repository. `python ipad.py check` sends one tiny request to test it.
+`python start.py key` asks you to paste your OpenAI key and saves it in `~/Documents/openai_key.txt`, outside the repository. `python start.py check` sends one tiny request to test it.
 
-To start the app, run `python ipad.py` in the `conversationPartner` folder and open http://127.0.0.1:5001 in Safari. Keep a-Shell on screen next to Safari: iPadOS pauses apps in the background, and the app stops answering. To get updates, run `lg2 pull`.
+To start the app, run `python start.py` in the `conversationPartner` folder and open http://127.0.0.1:5001 in Safari. Keep a-Shell on screen next to Safari: iPadOS pauses apps in the background, and the app stops answering. To get updates, run `lg2 pull`.
 
 Only the OpenAI models work on the iPad, since Ollama doesn't run there. Replies are spoken with Safari's own Portuguese voice.
+
+`start.py` used to be called `ipad.py`; `python ipad.py` still works.
+
+### Android (Termux)
+
+Install [Termux](https://f-droid.org/packages/com.termux/) from F-Droid (the Google Play version has been out of date in the past), then run these once:
+
+```
+pkg install python git
+git clone https://github.com/dadahl/conversationPartner
+cd conversationPartner
+pip install flask certifi
+python start.py key
+python start.py check
+```
+
+The key is saved in `~/Documents/openai_key.txt` in Termux's own storage, outside the repository.
+
+To start the app:
+
+```
+cd conversationPartner
+termux-wake-lock
+python start.py
+```
+
+Then open http://127.0.0.1:5001 in Chrome. `termux-wake-lock` keeps Android from stopping Termux in the background, so you don't need split screen. If the app still stops answering, turn off battery optimization for Termux in Android's app settings. To get updates, run `git pull`.
+
+- **Spoken replies** use Android's text-to-speech. For a European Portuguese voice, install the voice data for Português (Portugal) under Settings → Text-to-speech output; the menu names vary by phone maker.
+- **Speech recognition** and the **word card** work in Chrome as on a computer.
+- **Models:** use an OpenAI model. Termux can install Ollama, but the small models a phone can run give weak corrections.
+
+These steps haven't been tested on an Android device yet.
+
+**Why not on an iPhone?** The app needs two programs running at once: the server (a-Shell) and the browser. iOS pauses an app soon after it leaves the screen, and an iPhone has no Split View, so a-Shell is paused as soon as you switch to Safari and the app stops answering. On an iPad, Split View keeps both on screen; on Android, `termux-wake-lock` keeps Termux running. On an iPhone, run the app on a computer instead and open it from the phone, for example through [Tailscale](https://tailscale.com).
 
 ## Local Ollama models
 

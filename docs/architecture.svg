@@ -10,7 +10,7 @@
 
   <!-- The device: browser + server -->
   <rect x="16" y="16" width="628" height="468" rx="14" fill="#f7f5ef" stroke="#a3b2aa" stroke-dasharray="6 5"/>
-  <text x="34" y="44" font-size="15" font-weight="700" fill="#44524f">YOUR COMPUTER OR IPAD</text>
+  <text x="34" y="44" font-size="15" font-weight="700" fill="#44524f">YOUR COMPUTER, TABLET OR PHONE</text>
 
   <!-- Browser -->
   <rect x="34" y="62" width="262" height="404" rx="12" fill="#d4e6fb" stroke="#a9c8ec"/>
@@ -61,7 +61,7 @@
     <text x="394" y="384" font-weight="600">Endpoints</text>
     <text x="394" y="405" font-size="13" fill="#44524f">/api/chat · /api/word · /api/tts</text>
   </g>
-  <text x="382" y="448" font-size="13" fill="#44524f">On an iPad: run with a-Shell (ipad.py)</text>
+  <text x="382" y="448" font-size="13" fill="#44524f">iPad: a-Shell · Android: Termux (start.py)</text>
 
   <!-- Arrows server -> outside -->
   <line x1="628" y1="132" x2="702" y2="132" stroke="#44524f" stroke-width="2" marker-end="url(#arrow)"/>
